@@ -1,0 +1,26 @@
+{
+  "name": "mfu-invoice",
+  "private": true,
+  "version": "1.0.0",
+  "description": "MFU PRODUCTION — Sistem Invoice Pembelian, Pemesanan & Pembayaran Jasa Dokumentasi, ID Card, Lanyard, Cetak Foto & Bingkai",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5178",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --port 5178"
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.11",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.0.11",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.11"
+  }
+}
