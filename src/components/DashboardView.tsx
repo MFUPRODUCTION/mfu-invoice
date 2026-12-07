@@ -270,7 +270,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           {pendingPayments.length === 0 ? (
             <div className="text-center py-8 text-xs text-zinc-500">
-              Semua invoice dan pemesanan klien sudah lunas!
+              Belum ada tagihan klien yang menunggu pembayaran.
             </div>
           ) : (
             <div className="space-y-2.5">
@@ -404,6 +404,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   </tr>
                 );
               })}
+              {recentDocs.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="py-10 text-center text-zinc-500">
+                    <p className="text-xs">Belum ada transaksi invoice, pemesanan, atau pembelian.</p>
+                    <button
+                      onClick={() => onCreateNew('INVOICE')}
+                      className="mt-3 px-4 py-2 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 inline-flex items-center gap-1.5"
+                    >
+                      <FilePlus2 className="w-3.5 h-3.5" />
+                      Buat Transaksi Pertama
+                    </button>
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

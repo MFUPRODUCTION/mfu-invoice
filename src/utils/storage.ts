@@ -12,9 +12,9 @@ import {
 } from '../types';
 
 const KEYS = {
-  DOCUMENTS: 'mfu_prod_documents_v1',
+  DOCUMENTS: 'mfu_prod_documents_v2',
   CATALOG: 'mfu_prod_catalog_v1',
-  CONTACTS: 'mfu_prod_contacts_v1',
+  CONTACTS: 'mfu_prod_contacts_v2',
   SETTINGS: 'mfu_prod_settings_v1',
 };
 
@@ -39,8 +39,8 @@ function safeWrite<T>(key: string, value: T): void {
 export function loadDocuments(): InvoiceDocument[] {
   const existing = safeRead<InvoiceDocument[] | null>(KEYS.DOCUMENTS, null);
   if (!existing) {
-    safeWrite(KEYS.DOCUMENTS, SEED_DOCUMENTS);
-    return SEED_DOCUMENTS;
+    safeWrite(KEYS.DOCUMENTS, []);
+    return [];
   }
   return existing;
 }
@@ -65,8 +65,8 @@ export function saveCatalog(items: CatalogItem[]): void {
 export function loadContacts(): Contact[] {
   const existing = safeRead<Contact[] | null>(KEYS.CONTACTS, null);
   if (!existing) {
-    safeWrite(KEYS.CONTACTS, SEED_CONTACTS);
-    return SEED_CONTACTS;
+    safeWrite(KEYS.CONTACTS, []);
+    return [];
   }
   return existing;
 }
@@ -86,6 +86,18 @@ export function loadSettings(): CompanySettings {
 
 export function saveSettings(settings: CompanySettings): void {
   safeWrite(KEYS.SETTINGS, settings);
+}
+
+export function clearAllTransactionsAndContacts(): {
+  documents: InvoiceDocument[];
+  contacts: Contact[];
+} {
+  saveDocuments([]);
+  saveContacts([]);
+  return {
+    documents: [],
+    contacts: [],
+  };
 }
 
 export function resetAllToSeed(): {

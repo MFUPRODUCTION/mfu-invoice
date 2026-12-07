@@ -23,6 +23,7 @@ interface SettingsViewProps {
     catalog?: CatalogItem[];
     contacts?: Contact[];
   }) => void;
+  onClearAll: () => void;
   onResetDemo: () => void;
 }
 
@@ -33,6 +34,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   contacts,
   onSaveSettings,
   onImportBackup,
+  onClearAll,
   onResetDemo,
 }) => {
   const [form, setForm] = useState<CompanySettings>(() =>
@@ -359,16 +361,33 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             onClick={() => {
               if (
                 window.confirm(
-                  'Reset semua data kembali ke data contoh awal MFU PRODUCTION?'
+                  'Kosongkan semua data transaksi & kontak? Katalog layanan dan pengaturan usaha tetap dipertahankan.'
+                )
+              ) {
+                onClearAll();
+              }
+            }}
+            className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 flex items-center gap-1.5"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            Kosongkan Transaksi & Kontak
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (
+                window.confirm(
+                  'Muat data contoh demo MFU PRODUCTION? Data saat ini akan diganti dengan contoh.'
                 )
               ) {
                 onResetDemo();
               }
             }}
-            className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-300 flex items-center gap-1.5"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Reset Data Contoh
+            Muat Data Contoh
           </button>
         </div>
       </div>

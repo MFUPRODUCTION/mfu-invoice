@@ -225,6 +225,12 @@ export const ContactsView: React.FC<ContactsViewProps> = ({
             </div>
           );
         })}
+        {filtered.length === 0 && (
+          <div className="col-span-full bg-[#11141d] border border-dashed border-zinc-800 rounded-2xl p-10 text-center text-xs text-zinc-500">
+            Belum ada kontak pelanggan atau vendor. Klik{' '}
+            <strong className="text-amber-300">+ Tambah Kontak</strong> atau centang simpan otomatis saat membuat invoice.
+          </div>
+        )}
       </div>
 
       {modalOpen && editing && (

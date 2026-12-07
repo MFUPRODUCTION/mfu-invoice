@@ -20,6 +20,7 @@ import {
   ProductionStatus,
 } from './types';
 import {
+  clearAllTransactionsAndContacts,
   loadCatalog,
   loadContacts,
   loadDocuments,
@@ -335,6 +336,11 @@ export function App() {
                 if (payload.catalog) updateCatalog(payload.catalog);
                 if (payload.contacts) updateContacts(payload.contacts);
                 if (payload.settings) updateSettings(payload.settings);
+              }}
+              onClearAll={() => {
+                const cleared = clearAllTransactionsAndContacts();
+                setDocuments(cleared.documents);
+                setContacts(cleared.contacts);
               }}
               onResetDemo={() => {
                 const seeded = resetAllToSeed();
