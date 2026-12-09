@@ -179,17 +179,7 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
             <p className="text-xs text-zinc-500">
               Diterbitkan tanggal {formatDateID(doc.payments[doc.payments.length - 1]?.date || doc.issueDate)}
             </p>
-            <div className="h-16 flex items-center justify-center">
-              <span
-                className="px-3 py-1 rounded border-2 text-xs font-black tracking-widest uppercase -rotate-6 opacity-80"
-                style={{
-                  color: statusMeta.stampColor,
-                  borderColor: statusMeta.stampColor,
-                }}
-              >
-                {statusMeta.stampText}
-              </span>
-            </div>
+            <div className="h-16" />
             <p className="font-bold text-sm text-zinc-900 border-t border-zinc-300 pt-1">
               {settings.ownerName}
             </p>
@@ -489,7 +479,7 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
           )}
         </div>
 
-        <div className="sm:col-span-5 flex justify-between sm:justify-end gap-8 items-end pt-2">
+        <div className="sm:col-span-5 flex justify-between sm:justify-end gap-8 items-start pt-2">
           <div className="text-center">
             <p className="text-zinc-500">
               {doc.docType === 'PURCHASE' ? 'Vendor / Penerima' : 'Klien / Pemesan'}
@@ -502,17 +492,7 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
 
           <div className="text-center">
             <p className="text-zinc-500">Hormat Kami,</p>
-            <div className="h-16 flex items-center justify-center">
-              <span
-                className="px-2.5 py-0.5 rounded border-2 text-[10px] font-black tracking-widest uppercase -rotate-6 opacity-80"
-                style={{
-                  color: statusMeta.stampColor,
-                  borderColor: statusMeta.stampColor,
-                }}
-              >
-                {statusMeta.stampText}
-              </span>
-            </div>
+            <div className="h-16" />
             <p className="font-bold text-zinc-900 border-t border-zinc-300 pt-1 min-w-[125px]">
               {settings.ownerName}
             </p>
