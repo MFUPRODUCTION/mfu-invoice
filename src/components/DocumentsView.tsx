@@ -9,6 +9,7 @@ import {
   FilePlus2,
   ClipboardList,
   Truck,
+  Zap,
 } from 'lucide-react';
 import {
   DocumentType,
@@ -27,6 +28,7 @@ import { formatRupiah, formatShortDateID } from '../utils/formatters';
 interface DocumentsViewProps {
   documents: InvoiceDocument[];
   onCreateNew: (type: DocumentType) => void;
+  onQuickManual: (type?: DocumentType) => void;
   onEdit: (doc: InvoiceDocument) => void;
   onDuplicate: (doc: InvoiceDocument) => void;
   onDelete: (docId: string) => void;
@@ -38,6 +40,7 @@ interface DocumentsViewProps {
 export const DocumentsView: React.FC<DocumentsViewProps> = ({
   documents,
   onCreateNew,
+  onQuickManual,
   onEdit,
   onDuplicate,
   onDelete,
@@ -83,8 +86,15 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
 
         <div className="flex flex-wrap gap-2">
           <button
-            onClick={() => onCreateNew('INVOICE')}
+            onClick={() => onQuickManual('INVOICE')}
             className="px-3.5 py-2 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 flex items-center gap-1.5"
+          >
+            <Zap className="w-4 h-4" />
+            Input Manual Cepat
+          </button>
+          <button
+            onClick={() => onCreateNew('INVOICE')}
+            className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 flex items-center gap-1.5"
           >
             <FilePlus2 className="w-4 h-4" />
             + Invoice

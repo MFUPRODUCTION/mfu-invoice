@@ -11,6 +11,10 @@ import {
   Wallet,
   UserPlus,
   PackagePlus,
+  BookmarkPlus,
+  ChevronDown,
+  ChevronUp,
+  Check,
 } from 'lucide-react';
 import {
   CatalogItem,
@@ -45,8 +49,20 @@ interface InvoiceEditorProps {
   settings: CompanySettings;
   onSave: (doc: InvoiceDocument, newContact?: Contact) => void;
   onSaveAndPreview: (doc: InvoiceDocument, newContact?: Contact) => void;
+  onAddCatalogItem?: (item: CatalogItem) => void;
   onCancel: () => void;
 }
+
+const createEmptyLineItem = (): LineItem => ({
+  id: generateId('li'),
+  name: '',
+  category: 'Dokumentasi',
+  spec: '',
+  qty: 1,
+  unit: 'pcs',
+  unitPrice: 0,
+  discount: 0,
+});
 
 export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
   initialDoc,
@@ -57,12 +73,19 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
   settings,
   onSave,
   onSaveAndPreview,
+  onAddCatalogItem,
   onCancel,
 }) => {
-  const isEditing = Boolean(initialDoc);
+  const isEditing = Boolean(initialDoc && existingDocs.some((d) => d.id === initialDoc.id));
 
   const [doc, setDoc] = useState<InvoiceDocument>(() => {
-    if (initialDoc) return JSON.parse(JSON.stringify(initialDoc)) as InvoiceDocument;
+    if (initialDoc) {
+      const cloned = JSON.parse(JSON.stringify(initialDoc)) as InvoiceDocument;
+      if (cloned.items.length === 0) {
+        cloned.items = [createEmptyLineItem()];
+      }
+      return cloned;
+    }
     const today = todayISO();
     return {
       id: generateId('doc'),
@@ -78,7 +101,7 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
       customerPhone: '',
       customerAddress: '',
       picName: '',
-      items: [],
+      items: [createEmptyLineItem()],
       discountPercent: 0,
       discountAmount: 0,
       taxPercent: 0,
@@ -94,8 +117,11 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
 
   const [catalogSearch, setCatalogSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'Semua' | ServiceCategory>('Semua');
+  const [showCatalogPicker, setShowCatalogPicker] = useState(false);
   const [showLivePreview, setShowLivePreview] = useState(false);
-  const [saveAsNewContact, setSaveAsNewContact] = useState(false);
+  const [saveAsNewContact, setSaveAsNewContact] = useState(!initialDoc);
+  const [savedCatalogIds, setSavedCatalogIds] = useState<Record<string, boolean>>({});
+  const [errorMessage, setErrorMessage] = useState('');
 
   // Quick inline payment entry
   const [payAmount, setPayAmount] = useState('');
@@ -161,21 +187,36 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
       unitPrice: price,
       discount: 0,
     };
-    setDoc((prev) => ({ ...prev, items: [...prev.items, newLine] }));
+    setDoc((prev) => {
+      const onlyBlankPlaceholder =
+        prev.items.length === 1 &&
+        !prev.items[0].name.trim() &&
+        prev.items[0].unitPrice === 0 &&
+        !prev.items[0].spec.trim();
+      return {
+        ...prev,
+        items: onlyBlankPlaceholder ? [newLine] : [...prev.items, newLine],
+      };
+    });
   };
 
   const addCustomLineItem = () => {
-    const newLine: LineItem = {
-      id: generateId('li'),
-      name: '',
-      category: 'Dokumentasi',
-      spec: '',
-      qty: 1,
-      unit: 'pcs',
-      unitPrice: 0,
-      discount: 0,
+    setDoc((prev) => ({ ...prev, items: [...prev.items, createEmptyLineItem()] }));
+  };
+
+  const handleSaveLineToCatalog = (item: LineItem) => {
+    if (!onAddCatalogItem || !item.name.trim()) return;
+    const newCat: CatalogItem = {
+      id: generateId('cat'),
+      name: item.name.trim(),
+      category: item.category,
+      defaultSpec: item.spec.trim(),
+      unit: item.unit.trim() || 'pcs',
+      unitPrice: doc.docType === 'PURCHASE' ? 0 : item.unitPrice,
+      purchasePrice: doc.docType === 'PURCHASE' ? item.unitPrice : undefined,
     };
-    setDoc((prev) => ({ ...prev, items: [...prev.items, newLine] }));
+    onAddCatalogItem(newCat);
+    setSavedCatalogIds((prev) => ({ ...prev, [item.id]: true }));
   };
 
   const updateLineItem = (id: string, patch: Partial<LineItem>) => {
@@ -218,7 +259,7 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
     let newContact: Contact | undefined;
     let contactId = doc.contactId;
 
-    if (saveAsNewContact && doc.customerName.trim()) {
+    if (!contactId && saveAsNewContact && doc.customerName.trim()) {
       newContact = {
         id: generateId('con'),
         name: doc.customerName.trim(),
@@ -231,13 +272,38 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
       contactId = newContact.id;
     }
 
+    const validItems = doc.items
+      .filter((it) => it.name.trim() || it.unitPrice > 0)
+      .map((it) => ({
+        ...it,
+        name: it.name.trim() || 'Layanan / Produk Custom',
+      }));
+
+    // Include pending inline payment if user typed an amount without clicking "+ Tambahkan"
+    const pendingNumericPay = Math.max(0, Number(payAmount) || 0);
+    const payments =
+      pendingNumericPay > 0
+        ? [
+            ...doc.payments,
+            {
+              id: generateId('pay'),
+              date: payDate,
+              amount: pendingNumericPay,
+              method: payMethod,
+              note: payNote.trim() || undefined,
+            },
+          ]
+        : doc.payments;
+
     const finalDoc: InvoiceDocument = {
       ...doc,
       contactId,
       customerName: doc.customerName.trim() || 'Pelanggan Umum',
       projectTitle:
         doc.projectTitle.trim() ||
-        (doc.items[0]?.name ? `Order ${doc.items[0].name}` : 'Transaksi MFU PRODUCTION'),
+        (validItems[0]?.name ? `Order ${validItems[0].name}` : 'Transaksi MFU PRODUCTION'),
+      items: validItems,
+      payments,
       updatedAt: now,
     };
 
@@ -245,12 +311,14 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
   };
 
   const handleSaveClick = (andPreview = false) => {
+    setErrorMessage('');
     if (!doc.customerName.trim()) {
-      alert('Mohon isi Nama Pelanggan / Vendor terlebih dahulu.');
+      setErrorMessage('Mohon isi Nama Pelanggan / Vendor terlebih dahulu.');
       return;
     }
-    if (doc.items.length === 0) {
-      alert('Tambahkan minimal 1 item layanan atau produk.');
+    const validItems = doc.items.filter((it) => it.name.trim() || it.unitPrice > 0);
+    if (validItems.length === 0) {
+      setErrorMessage('Isi minimal 1 item layanan atau produk (nama item atau harga).');
       return;
     }
     const { finalDoc, newContact } = prepareSavePayload();
@@ -317,6 +385,11 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
       </div>
 
       {/* Main Layout */}
+      {errorMessage && (
+        <div className="bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-semibold px-4 py-3 rounded-xl">
+          {errorMessage}
+        </div>
+      )}
       <div
         className={`grid gap-6 ${
           showLivePreview ? 'grid-cols-1 xl:grid-cols-12' : 'grid-cols-1'
@@ -475,7 +548,13 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
                   type="text"
                   required
                   value={doc.customerName}
-                  onChange={(e) => setDoc((p) => ({ ...p, customerName: e.target.value }))}
+                  onChange={(e) =>
+                    setDoc((p) => ({
+                      ...p,
+                      customerName: e.target.value,
+                      contactId: e.target.value === '' ? '' : p.contactId,
+                    }))
+                  }
                   placeholder="Nama lengkap atau instansi"
                   className="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2 text-sm text-zinc-100 outline-none"
                 />
@@ -548,94 +627,112 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
             )}
           </div>
 
-          {/* Quick Catalog Picker */}
-          <div className="bg-[#11141d] border border-zinc-800/80 rounded-2xl p-5 space-y-3.5">
+          {/* Line Items Table (Direct Manual Input First) */}
+          <div className="bg-[#11141d] border border-zinc-800/80 rounded-2xl p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-amber-400" />
+              <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
-                  3. Pilih Cepat dari Katalog MFU PRODUCTION
+                  3. Input Item Pesanan / Tagihan Manual ({doc.items.length})
                 </span>
+                <p className="text-[11px] text-zinc-400 mt-0.5">
+                  Ketik langsung nama layanan/produk & harga di bawah, atau ambil dari katalog
+                </p>
               </div>
-              <div className="relative">
-                <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={catalogSearch}
-                  onChange={(e) => setCatalogSearch(e.target.value)}
-                  placeholder="Cari layanan/produk..."
-                  className="bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-xl pl-8 pr-3 py-1.5 text-xs text-zinc-100 outline-none w-52"
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-1.5">
-              {(['Semua', ...SERVICE_CATEGORIES] as const).map((cat) => (
+              <div className="flex flex-wrap gap-2">
                 <button
-                  key={cat}
                   type="button"
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-3 py-1 rounded-full text-xs font-semibold transition ${
-                    selectedCategory === cat
-                      ? 'bg-amber-500 text-zinc-950'
-                      : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800'
+                  onClick={() => setShowCatalogPicker((v) => !v)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition ${
+                    showCatalogPicker
+                      ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+                      : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border-zinc-700'
                   }`}
                 >
-                  {cat}
+                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                  Ambil dari Katalog
+                  {showCatalogPicker ? (
+                    <ChevronUp className="w-3.5 h-3.5" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  )}
                 </button>
-              ))}
+                <button
+                  type="button"
+                  onClick={addCustomLineItem}
+                  className="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-xs font-semibold text-amber-300 flex items-center gap-1.5"
+                >
+                  <PackagePlus className="w-3.5 h-3.5" />
+                  + Tambah Baris Manual
+                </button>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
-              {filteredCatalog.map((item) => {
-                const shownPrice =
-                  doc.docType === 'PURCHASE' && item.purchasePrice
-                    ? item.purchasePrice
-                    : item.unitPrice;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => addCatalogItem(item)}
-                    className="p-2.5 rounded-xl bg-zinc-900/70 hover:bg-zinc-800 border border-zinc-800 hover:border-amber-500/40 text-left transition group flex items-start justify-between gap-2"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-zinc-100 truncate group-hover:text-amber-300">
-                        {item.name}
-                      </p>
-                      <p className="text-[11px] text-zinc-400 truncate mt-0.5">
-                        {item.category} • {formatRupiah(shownPrice)} / {item.unit}
-                      </p>
-                    </div>
-                    <span className="p-1 rounded-lg bg-amber-500/10 text-amber-400 group-hover:bg-amber-500 group-hover:text-zinc-950 shrink-0">
-                      <Plus className="w-3.5 h-3.5" />
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+            {showCatalogPicker && (
+              <div className="bg-zinc-900/70 border border-amber-500/25 rounded-xl p-3.5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap gap-1.5">
+                    {(['Semua', ...SERVICE_CATEGORIES] as const).map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setSelectedCategory(cat)}
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition ${
+                          selectedCategory === cat
+                            ? 'bg-amber-500 text-zinc-950'
+                            : 'bg-zinc-950 text-zinc-400 hover:text-zinc-200 border border-zinc-800'
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={catalogSearch}
+                      onChange={(e) => setCatalogSearch(e.target.value)}
+                      placeholder="Cari layanan/produk..."
+                      className="bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-xl pl-8 pr-3 py-1 text-xs text-zinc-100 outline-none w-48"
+                    />
+                  </div>
+                </div>
 
-          {/* Line Items Table */}
-          <div className="bg-[#11141d] border border-zinc-800/80 rounded-2xl p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
-                4. Daftar Item Pesanan / Tagihan ({doc.items.length})
-              </span>
-              <button
-                type="button"
-                onClick={addCustomLineItem}
-                className="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-amber-300 flex items-center gap-1.5"
-              >
-                <PackagePlus className="w-3.5 h-3.5" />
-                + Tambah Baris Custom
-              </button>
-            </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
+                  {filteredCatalog.map((item) => {
+                    const shownPrice =
+                      doc.docType === 'PURCHASE' && item.purchasePrice
+                        ? item.purchasePrice
+                        : item.unitPrice;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => addCatalogItem(item)}
+                        className="p-2 rounded-xl bg-zinc-950/80 hover:bg-zinc-800 border border-zinc-800 hover:border-amber-500/40 text-left transition group flex items-start justify-between gap-2"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-zinc-100 truncate group-hover:text-amber-300">
+                            {item.name}
+                          </p>
+                          <p className="text-[11px] text-zinc-400 truncate mt-0.5">
+                            {item.category} • {formatRupiah(shownPrice)} / {item.unit}
+                          </p>
+                        </div>
+                        <span className="p-1 rounded-lg bg-amber-500/10 text-amber-400 group-hover:bg-amber-500 group-hover:text-zinc-950 shrink-0">
+                          <Plus className="w-3.5 h-3.5" />
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {doc.items.length === 0 ? (
               <div className="border border-dashed border-zinc-700 rounded-xl p-8 text-center text-zinc-400 text-sm">
-                Belum ada item. Klik salah satu layanan dari katalog di atas atau tekan{' '}
-                <strong className="text-amber-300">+ Tambah Baris Custom</strong>.
+                Belum ada item. Klik{' '}
+                <strong className="text-amber-300">+ Tambah Baris Manual</strong> atau ambil dari katalog.
               </div>
             ) : (
               <div className="space-y-3">
@@ -656,7 +753,7 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
                             onChange={(e) =>
                               updateLineItem(item.id, { name: e.target.value })
                             }
-                            placeholder="Nama Jasa / Produk (mis. Lanyard Tissue 2cm)"
+                            placeholder="Ketik Nama Jasa / Produk (mis. Lanyard Tissue 2cm / Cetak 4R)"
                             className="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-lg px-3 py-1.5 text-sm font-semibold text-zinc-100 outline-none"
                           />
                         </div>
@@ -678,14 +775,35 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
                           </select>
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => removeLineItem(item.id)}
-                        className="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10"
-                        title="Hapus Baris"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      <div className="flex items-center gap-1">
+                        {onAddCatalogItem && !item.catalogId && item.name.trim() && item.unitPrice > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => handleSaveLineToCatalog(item)}
+                            disabled={savedCatalogIds[item.id]}
+                            className="p-1.5 rounded-lg text-zinc-400 hover:text-amber-300 hover:bg-amber-500/10 disabled:text-emerald-400"
+                            title={
+                              savedCatalogIds[item.id]
+                                ? 'Sudah tersimpan di Katalog'
+                                : 'Simpan item ini ke Katalog Layanan'
+                            }
+                          >
+                            {savedCatalogIds[item.id] ? (
+                              <Check className="w-4 h-4" />
+                            ) : (
+                              <BookmarkPlus className="w-4 h-4" />
+                            )}
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => removeLineItem(item.id)}
+                          className="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10"
+                          title="Hapus Baris"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </div>
 
                     <div>
@@ -693,7 +811,7 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
                         type="text"
                         value={item.spec}
                         onChange={(e) => updateLineItem(item.id, { spec: e.target.value })}
-                        placeholder="Spesifikasi (Ukuran, Bahan, Finishing, Durasi Liputan, dll)"
+                        placeholder="Spesifikasi (Ukuran, Bahan, Finishing, Durasi Liputan, dll — Opsional)"
                         className="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-lg px-3 py-1.5 text-xs text-zinc-300 outline-none"
                       />
                     </div>
@@ -703,14 +821,15 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
                         <label className="block text-[10px] text-zinc-400 mb-0.5">Qty</label>
                         <input
                           type="number"
-                          min={1}
-                          value={item.qty}
+                          min={0}
+                          value={item.qty === 0 ? '' : item.qty}
+                          placeholder="1"
                           onChange={(e) =>
                             updateLineItem(item.id, {
                               qty: Math.max(0, Number(e.target.value) || 0),
                             })
                           }
-                          className="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 outline-none"
+                          className="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 outline-none"
                         />
                       </div>
 
@@ -721,7 +840,7 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
                           value={item.unit}
                           onChange={(e) => updateLineItem(item.id, { unit: e.target.value })}
                           placeholder="pcs/set"
-                          className="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 outline-none"
+                          className="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 outline-none"
                         />
                       </div>
 
@@ -732,13 +851,14 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
                         <input
                           type="number"
                           min={0}
-                          value={item.unitPrice}
+                          value={item.unitPrice === 0 ? '' : item.unitPrice}
+                          placeholder="0"
                           onChange={(e) =>
                             updateLineItem(item.id, {
                               unitPrice: Math.max(0, Number(e.target.value) || 0),
                             })
                           }
-                          className="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 outline-none"
+                          className="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 outline-none"
                         />
                       </div>
 
@@ -749,13 +869,14 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
                         <input
                           type="number"
                           min={0}
-                          value={item.discount}
+                          value={item.discount === 0 ? '' : item.discount}
+                          placeholder="0"
                           onChange={(e) =>
                             updateLineItem(item.id, {
                               discount: Math.max(0, Number(e.target.value) || 0),
                             })
                           }
-                          className="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 outline-none"
+                          className="w-full bg-zinc-950 border border-zinc-700 focus:border-amber-500 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 outline-none"
                         />
                       </div>
 
@@ -780,7 +901,7 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
                 <div className="flex items-center gap-2">
                   <Wallet className="w-4 h-4 text-emerald-400" />
                   <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-                    5. Pembayaran / DP / Pelunasan
+                    4. Pembayaran / DP / Pelunasan
                   </span>
                 </div>
                 <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusMeta.badgeClass}`}>
@@ -895,7 +1016,7 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
             {/* Adjustments & Summary */}
             <div className="bg-[#11141d] border border-zinc-800/80 rounded-2xl p-5 space-y-3.5">
               <span className="block text-xs font-bold uppercase tracking-wider text-amber-400">
-                6. Ringkasan Biaya & Pajak
+                5. Ringkasan Biaya & Pajak
               </span>
 
               <div className="grid grid-cols-2 gap-3">
@@ -905,7 +1026,8 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
                     type="number"
                     min={0}
                     max={100}
-                    value={doc.discountPercent}
+                    value={doc.discountPercent === 0 ? '' : doc.discountPercent}
+                    placeholder="0"
                     onChange={(e) =>
                       setDoc((p) => ({
                         ...p,
@@ -922,7 +1044,8 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
                   <input
                     type="number"
                     min={0}
-                    value={doc.discountAmount}
+                    value={doc.discountAmount === 0 ? '' : doc.discountAmount}
+                    placeholder="0"
                     onChange={(e) =>
                       setDoc((p) => ({
                         ...p,
@@ -938,7 +1061,8 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
                     type="number"
                     min={0}
                     max={100}
-                    value={doc.taxPercent}
+                    value={doc.taxPercent === 0 ? '' : doc.taxPercent}
+                    placeholder="0"
                     onChange={(e) =>
                       setDoc((p) => ({
                         ...p,
@@ -955,7 +1079,8 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
                   <input
                     type="number"
                     min={0}
-                    value={doc.shippingCost}
+                    value={doc.shippingCost === 0 ? '' : doc.shippingCost}
+                    placeholder="0"
                     onChange={(e) =>
                       setDoc((p) => ({
                         ...p,

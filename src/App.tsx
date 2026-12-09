@@ -8,6 +8,7 @@ import {
   Plus,
   Menu,
   X,
+  Zap,
 } from 'lucide-react';
 import {
   AppView,
@@ -41,6 +42,7 @@ import { ContactsView } from './components/ContactsView';
 import { SettingsView } from './components/SettingsView';
 import { DocumentPreviewModal } from './components/DocumentPreviewModal';
 import { PaymentModal } from './components/PaymentModal';
+import { QuickManualModal } from './components/QuickManualModal';
 
 export function App() {
   const [view, setView] = useState<AppView>('dashboard');
@@ -53,6 +55,7 @@ export function App() {
 
   const [editingDoc, setEditingDoc] = useState<InvoiceDocument | null>(null);
   const [newDocType, setNewDocType] = useState<DocumentType>('INVOICE');
+  const [quickManualType, setQuickManualType] = useState<DocumentType | null>(null);
   const [previewDocId, setPreviewDocId] = useState<string | null>(null);
   const [paymentDocId, setPaymentDocId] = useState<string | null>(null);
 
@@ -222,13 +225,25 @@ export function App() {
           } lg:flex flex-1 flex-col justify-between p-4 space-y-6`}
         >
           <div className="space-y-4">
-            <button
-              onClick={() => handleStartNewDoc('INVOICE')}
-              className="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 flex items-center justify-center gap-2 shadow-lg shadow-amber-500/15"
-            >
-              <Plus className="w-4 h-4" />
-              Buat Transaksi Baru
-            </button>
+            <div className="space-y-2">
+              <button
+                onClick={() => {
+                  setQuickManualType('INVOICE');
+                  setMobileMenuOpen(false);
+                }}
+                className="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 flex items-center justify-center gap-2 shadow-lg shadow-amber-500/15"
+              >
+                <Zap className="w-4 h-4" />
+                Input Manual Cepat
+              </button>
+              <button
+                onClick={() => handleStartNewDoc('INVOICE')}
+                className="w-full py-2 px-4 rounded-xl text-xs font-semibold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 flex items-center justify-center gap-2 transition"
+              >
+                <Plus className="w-4 h-4" />
+                Editor Invoice Lengkap
+              </button>
+            </div>
 
             <nav className="space-y-1">
               {navItems.map((item) => {
@@ -272,6 +287,7 @@ export function App() {
             <DashboardView
               documents={documents}
               onCreateNew={handleStartNewDoc}
+              onQuickManual={(type) => setQuickManualType(type || 'INVOICE')}
               onPreview={(d) => setPreviewDocId(d.id)}
               onOpenPayment={(d) => setPaymentDocId(d.id)}
               onNavigateDocuments={() => setView('documents')}
@@ -282,6 +298,7 @@ export function App() {
             <DocumentsView
               documents={documents}
               onCreateNew={handleStartNewDoc}
+              onQuickManual={(type) => setQuickManualType(type || 'INVOICE')}
               onEdit={(d) => {
                 setEditingDoc(d);
                 setView('editor');
@@ -304,6 +321,7 @@ export function App() {
               settings={settings}
               onSave={handleSaveDoc}
               onSaveAndPreview={handleSaveAndPreview}
+              onAddCatalogItem={(item) => updateCatalog([item, ...catalog])}
               onCancel={() => {
                 setEditingDoc(null);
                 setView('documents');
@@ -375,6 +393,31 @@ export function App() {
           doc={paymentDoc}
           onClose={() => setPaymentDocId(null)}
           onAddPayment={handleAddPayment}
+        />
+      )}
+
+      {/* Quick Manual Transaction Modal */}
+      {quickManualType && (
+        <QuickManualModal
+          existingDocs={documents}
+          contacts={contacts}
+          settings={settings}
+          defaultDocType={quickManualType}
+          onClose={() => setQuickManualType(null)}
+          onSave={(savedDoc, newContact) => {
+            setQuickManualType(null);
+            handleSaveDoc(savedDoc, newContact);
+          }}
+          onSaveAndPreview={(savedDoc, newContact) => {
+            setQuickManualType(null);
+            handleSaveAndPreview(savedDoc, newContact);
+          }}
+          onOpenFullEditor={(draft) => {
+            setQuickManualType(null);
+            setEditingDoc(draft);
+            setNewDocType(draft.docType);
+            setView('editor');
+          }}
         />
       )}
     </div>

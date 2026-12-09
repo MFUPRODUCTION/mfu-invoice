@@ -14,6 +14,7 @@ import {
   Award,
   Image as ImageIcon,
   Frame,
+  Zap,
 } from 'lucide-react';
 import { DocumentType, InvoiceDocument, ServiceCategory } from '../types';
 import {
@@ -28,6 +29,7 @@ import { formatRupiah, formatShortDateID } from '../utils/formatters';
 interface DashboardViewProps {
   documents: InvoiceDocument[];
   onCreateNew: (type: DocumentType) => void;
+  onQuickManual: (type?: DocumentType) => void;
   onPreview: (doc: InvoiceDocument) => void;
   onOpenPayment: (doc: InvoiceDocument) => void;
   onNavigateDocuments: () => void;
@@ -45,6 +47,7 @@ const CATEGORY_ICONS: Record<ServiceCategory, React.ReactNode> = {
 export const DashboardView: React.FC<DashboardViewProps> = ({
   documents,
   onCreateNew,
+  onQuickManual,
   onPreview,
   onOpenPayment,
   onNavigateDocuments,
@@ -136,11 +139,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           <div className="flex flex-wrap gap-2.5">
             <button
-              onClick={() => onCreateNew('INVOICE')}
+              onClick={() => onQuickManual('INVOICE')}
               className="px-4 py-2.5 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 flex items-center gap-2 shadow-lg shadow-amber-500/20"
             >
+              <Zap className="w-4 h-4" />
+              Input Manual Cepat
+            </button>
+            <button
+              onClick={() => onCreateNew('INVOICE')}
+              className="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 flex items-center gap-2"
+            >
               <FilePlus2 className="w-4 h-4" />
-              + Invoice Pembayaran
+              + Invoice Lengkap
             </button>
             <button
               onClick={() => onCreateNew('ORDER')}
@@ -408,13 +418,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <tr>
                   <td colSpan={7} className="py-10 text-center text-zinc-500">
                     <p className="text-xs">Belum ada transaksi invoice, pemesanan, atau pembelian.</p>
-                    <button
-                      onClick={() => onCreateNew('INVOICE')}
-                      className="mt-3 px-4 py-2 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 inline-flex items-center gap-1.5"
-                    >
-                      <FilePlus2 className="w-3.5 h-3.5" />
-                      Buat Transaksi Pertama
-                    </button>
+                    <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                      <button
+                        onClick={() => onQuickManual('INVOICE')}
+                        className="px-4 py-2 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 inline-flex items-center gap-1.5"
+                      >
+                        <Zap className="w-3.5 h-3.5" />
+                        Input Transaksi Manual
+                      </button>
+                      <button
+                        onClick={() => onCreateNew('INVOICE')}
+                        className="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 inline-flex items-center gap-1.5"
+                      >
+                        <FilePlus2 className="w-3.5 h-3.5" />
+                        Buka Editor Lengkap
+                      </button>
+                    </div>
                   </td>
                 </tr>
               )}
