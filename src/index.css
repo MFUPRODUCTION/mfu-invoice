@@ -54,7 +54,7 @@
 /* Print Stylesheet: dynamic A4 / F4 document printing */
 @media print {
   @page {
-    margin: 10mm 12mm;
+    margin: 14mm 15mm;
   }
 
   html,
@@ -80,17 +80,19 @@
     background: #ffffff !important;
     box-shadow: none !important;
     border: none !important;
+    overflow: visible !important;
   }
 
   .a4-sheet {
     width: 100% !important;
-    max-width: none !important;
+    max-width: 100% !important;
     min-height: auto !important;
     box-shadow: none !important;
     border: none !important;
     margin: 0 !important;
-    padding: 0 !important;
+    padding: 4mm 1mm 2mm 1mm !important;
     border-radius: 0 !important;
+    overflow: visible !important;
   }
 
   .print-avoid-break {

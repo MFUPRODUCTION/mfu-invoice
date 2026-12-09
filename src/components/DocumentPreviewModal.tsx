@@ -108,7 +108,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
     <div className="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex flex-col">
       <style>{`@media print { @page { size: ${
         paperSize === 'F4' ? '215mm 330mm' : '210mm 297mm'
-      }; margin: 10mm 12mm; } }`}</style>
+      }; margin: 14mm 15mm; } }`}</style>
       {/* Toolbar (hidden on print) */}
       <div className="no-print bg-[#10131c] border-b border-zinc-800 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">

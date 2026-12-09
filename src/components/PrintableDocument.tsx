@@ -40,36 +40,36 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
         <div className="h-2 w-full bg-gradient-to-r from-[#b8860b] via-[#e6c35c] to-[#9c7821] absolute top-0 left-0" />
 
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-b-2 border-amber-500/40 pb-6 mt-1">
-          <div className="flex items-center gap-4">
-            <div className="bg-[#11141d] px-3.5 py-2.5 rounded-xl border border-amber-500/40 shrink-0 shadow-sm">
+        <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] print:grid-cols-[minmax(0,1fr)_auto] gap-5 items-start border-b-2 border-amber-500/40 pb-5 mt-1">
+          <div className="flex items-start gap-3.5 min-w-0">
+            <div className="bg-[#11141d] px-3 py-2 rounded-xl border border-amber-500/40 shrink-0 shadow-sm">
               <img
                 src="/mfu-logo.webp"
                 alt={settings.companyName}
-                className="h-16 w-auto object-contain"
+                className="h-14 w-auto object-contain"
               />
             </div>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-amber-700">
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-amber-700 leading-snug">
                 {settings.tagline}
               </p>
-              <p className="text-xs text-zinc-600 mt-1 max-w-xs leading-relaxed">
+              <p className="text-[11px] text-zinc-600 mt-1 leading-relaxed break-words">
                 {settings.address}
               </p>
-              <p className="text-xs text-zinc-600 mt-0.5">
+              <p className="text-[11px] text-zinc-600 mt-0.5 break-words">
                 Telp/WA: {settings.phone} • {settings.email}
               </p>
             </div>
           </div>
 
-          <div className="text-left sm:text-right">
-            <span className="inline-block px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase bg-amber-100 text-amber-800 border border-amber-300">
+          <div className="text-left sm:text-right print:text-right shrink-0">
+            <span className="inline-block px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-amber-100 text-amber-800 border border-amber-300">
               BUKTI PEMBAYARAN RESMI
             </span>
-            <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 mt-2">
+            <h1 className="text-xl font-extrabold tracking-tight text-zinc-900 mt-2">
               KWITANSI
             </h1>
-            <p className="text-xs text-zinc-500 mt-0.5">
+            <p className="text-xs text-zinc-500 mt-0.5 whitespace-nowrap">
               Ref Dokumen:{' '}
               <span className="font-semibold text-zinc-800">{doc.docNumber}</span>
             </p>
@@ -206,23 +206,23 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
       <div className="h-2 w-full bg-gradient-to-r from-[#a87e1b] via-[#e8c662] to-[#9c7821] absolute top-0 left-0" />
 
       {/* Header with Official Logo */}
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 pb-6 border-b-2 border-amber-500/40 mt-1">
-        <div className="flex items-start gap-4">
-          <div className="bg-[#11141d] px-3.5 py-2.5 rounded-xl border border-amber-500/40 shrink-0 shadow-sm">
+      <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] print:grid-cols-[minmax(0,1fr)_auto] gap-5 items-start pb-5 border-b-2 border-amber-500/40 mt-1">
+        <div className="flex items-start gap-3.5 min-w-0">
+          <div className="bg-[#11141d] px-3 py-2 rounded-xl border border-amber-500/40 shrink-0 shadow-sm">
             <img
               src="/mfu-logo.webp"
               alt={settings.companyName}
-              className="h-20 w-auto object-contain"
+              className="h-14 w-auto object-contain"
             />
           </div>
-          <div className="pt-1">
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-700">
+          <div className="min-w-0 pt-0.5">
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-amber-700 leading-snug">
               Dokumentasi • ID Card • Lanyard • Cetak & Bingkai Foto
             </p>
-            <p className="text-xs text-zinc-600 mt-1.5 max-w-xs leading-relaxed">
+            <p className="text-[11px] text-zinc-600 mt-1 leading-relaxed break-words">
               {settings.address}
             </p>
-            <div className="text-xs text-zinc-600 mt-1 space-y-0.5">
+            <div className="text-[11px] text-zinc-600 mt-1 space-y-0.5 break-words">
               <p>
                 WA/Telp: <span className="font-semibold text-zinc-800">{settings.phone}</span> •{' '}
                 IG: <span className="font-semibold text-zinc-800">{settings.instagram}</span>
@@ -235,14 +235,14 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
           </div>
         </div>
 
-        <div className="text-left sm:text-right shrink-0">
-          <div className="inline-block px-3.5 py-1 rounded bg-zinc-900 text-amber-300 text-xs font-bold tracking-widest uppercase">
+        <div className="text-left sm:text-right print:text-right shrink-0">
+          <div className="inline-block px-3 py-1 rounded bg-zinc-900 text-amber-300 text-[11px] font-bold tracking-widest uppercase">
             {typeMeta.printHeading}
           </div>
-          <p className="text-base font-extrabold text-zinc-900 mt-2 tracking-tight">
+          <p className="text-sm font-extrabold text-zinc-900 mt-2 tracking-tight whitespace-nowrap">
             {doc.docNumber}
           </p>
-          <div className="mt-2 text-xs text-zinc-600 space-y-0.5">
+          <div className="mt-1.5 text-[11px] text-zinc-600 space-y-0.5 whitespace-nowrap">
             <p>
               Tgl Terbit: <span className="font-semibold text-zinc-800">{formatDateID(doc.issueDate)}</span>
             </p>
@@ -260,7 +260,7 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
       </div>
 
       {/* Partner & Project Info */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 py-5 border-b border-zinc-200 text-xs">
+      <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-4 py-4 border-b border-zinc-200 text-xs">
         <div className="bg-zinc-50 rounded-lg p-3.5 border border-zinc-200/80">
           <p className="text-[10px] font-bold uppercase tracking-wider text-amber-800 mb-1">
             {typeMeta.partnerLabel}
@@ -290,7 +290,7 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
           <div className="mt-3 flex items-center justify-between border-t border-amber-200/70 pt-2">
             <span className="text-zinc-600">Status Pembayaran:</span>
             <span
-              className="px-2.5 py-0.5 rounded font-extrabold border uppercase tracking-wider text-[11px]"
+              className="px-2.5 py-0.5 rounded font-extrabold border uppercase tracking-wider text-[10px]"
               style={{
                 color: statusMeta.stampColor,
                 borderColor: statusMeta.stampColor,
@@ -303,16 +303,16 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
       </div>
 
       {/* Line Items Table */}
-      <div className="mt-5 overflow-x-auto">
+      <div className="mt-4 overflow-x-auto print:overflow-visible">
         <table className="w-full text-xs border-collapse">
           <thead>
             <tr className="bg-zinc-900 text-amber-200">
-              <th className="py-2.5 px-3 text-left font-bold rounded-tl-md w-8">No</th>
-              <th className="py-2.5 px-3 text-left font-bold">Layanan / Produk & Spesifikasi</th>
-              <th className="py-2.5 px-2.5 text-center font-bold w-20">Qty</th>
-              <th className="py-2.5 px-3 text-right font-bold w-28">Harga Satuan</th>
-              <th className="py-2.5 px-2.5 text-right font-bold w-24">Diskon</th>
-              <th className="py-2.5 px-3 text-right font-bold rounded-tr-md w-32">Jumlah</th>
+              <th className="py-2.5 px-2.5 text-left font-bold rounded-tl-md w-8">No</th>
+              <th className="py-2.5 px-2.5 text-left font-bold">Layanan / Produk & Spesifikasi</th>
+              <th className="py-2.5 px-2 text-center font-bold w-16 whitespace-nowrap">Qty</th>
+              <th className="py-2.5 px-2.5 text-right font-bold w-24 whitespace-nowrap">Harga Satuan</th>
+              <th className="py-2.5 px-2 text-right font-bold w-16 whitespace-nowrap">Diskon</th>
+              <th className="py-2.5 px-2.5 text-right font-bold rounded-tr-md w-24 whitespace-nowrap">Jumlah</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-200">
@@ -320,8 +320,8 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
               const lineTotal = calculateLineTotal(item);
               return (
                 <tr key={item.id} className="hover:bg-zinc-50/70">
-                  <td className="py-3 px-3 align-top text-zinc-500 font-medium">{idx + 1}</td>
-                  <td className="py-3 px-3 align-top">
+                  <td className="py-2.5 px-2.5 align-top text-zinc-500 font-medium">{idx + 1}</td>
+                  <td className="py-2.5 px-2.5 align-top">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-bold text-zinc-900">{item.name}</span>
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-semibold">
@@ -334,16 +334,16 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
                       </p>
                     )}
                   </td>
-                  <td className="py-3 px-2.5 align-top text-center font-semibold text-zinc-800">
+                  <td className="py-2.5 px-2 align-top text-center font-semibold text-zinc-800 whitespace-nowrap">
                     {item.qty} <span className="text-zinc-500 font-normal">{item.unit}</span>
                   </td>
-                  <td className="py-3 px-3 align-top text-right text-zinc-800">
+                  <td className="py-2.5 px-2.5 align-top text-right text-zinc-800 whitespace-nowrap">
                     {formatRupiah(item.unitPrice)}
                   </td>
-                  <td className="py-3 px-2.5 align-top text-right text-zinc-600">
+                  <td className="py-2.5 px-2 align-top text-right text-zinc-600 whitespace-nowrap">
                     {item.discount > 0 ? `-${formatRupiah(item.discount)}` : '-'}
                   </td>
-                  <td className="py-3 px-3 align-top text-right font-bold text-zinc-900">
+                  <td className="py-2.5 px-2.5 align-top text-right font-bold text-zinc-900 whitespace-nowrap">
                     {formatRupiah(lineTotal)}
                   </td>
                 </tr>
@@ -361,9 +361,9 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
       </div>
 
       {/* Summary & Payment Breakdown */}
-      <div className="mt-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-start print-avoid-break">
+      <div className="mt-5 grid grid-cols-1 sm:grid-cols-12 print:grid-cols-12 gap-5 items-start print-avoid-break">
         {/* Left: Terbilang, Bank Info, Payments */}
-        <div className="sm:col-span-7 space-y-4 text-xs">
+        <div className="sm:col-span-7 print:col-span-7 space-y-3 text-xs">
           <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-3">
             <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
               Terbilang
@@ -375,15 +375,18 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
 
           {doc.docType !== 'PURCHASE' && settings.bankAccounts.length > 0 && (
             <div className="border border-amber-300/80 bg-amber-50/40 rounded-lg p-3">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-amber-800 mb-1.5">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-amber-800 mb-2">
                 Informasi Rekening Pembayaran Resmi
               </p>
-              <div className="space-y-1">
+              <div className="space-y-1.5 text-[11px]">
                 {settings.bankAccounts.map((bank) => (
-                  <div key={bank.id} className="flex flex-wrap items-center justify-between gap-2">
+                  <div
+                    key={bank.id}
+                    className="grid grid-cols-[minmax(88px,1.1fr)_minmax(96px,1fr)_minmax(100px,1.3fr)] gap-2 items-baseline"
+                  >
                     <span className="font-bold text-zinc-900">{bank.bankName}</span>
                     <span className="font-mono font-bold text-zinc-900">{bank.accountNumber}</span>
-                    <span className="text-zinc-600">a.n {bank.accountHolder}</span>
+                    <span className="text-zinc-600 text-right">a.n {bank.accountHolder}</span>
                   </div>
                 ))}
               </div>
@@ -397,12 +400,12 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
               </p>
               <div className="space-y-1">
                 {doc.payments.map((p) => (
-                  <div key={p.id} className="flex items-center justify-between text-[11px]">
+                  <div key={p.id} className="flex items-center justify-between gap-2 text-[11px]">
                     <span className="text-zinc-700">
                       {formatDateID(p.date)} • {p.method}
                       {p.note ? ` (${p.note})` : ''}
                     </span>
-                    <span className="font-bold text-emerald-700">
+                    <span className="font-bold text-emerald-700 whitespace-nowrap">
                       {formatRupiah(p.amount)}
                     </span>
                   </div>
@@ -413,7 +416,7 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
         </div>
 
         {/* Right: Totals Box */}
-        <div className="sm:col-span-5 bg-zinc-50 border border-zinc-200 rounded-lg p-4 text-xs space-y-2">
+        <div className="sm:col-span-5 print:col-span-5 bg-zinc-50 border border-zinc-200 rounded-lg p-4 text-xs space-y-2">
           <div className="flex justify-between text-zinc-600">
             <span>Subtotal Item</span>
             <span className="font-semibold text-zinc-900">{formatRupiah(totals.subtotal)}</span>
@@ -469,8 +472,8 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
       </div>
 
       {/* Notes, Terms & Signatures */}
-      <div className="mt-6 pt-5 border-t border-zinc-200 grid grid-cols-1 sm:grid-cols-12 gap-6 text-[11px] print-avoid-break">
-        <div className="sm:col-span-7 space-y-3 text-zinc-600">
+      <div className="mt-6 pt-5 border-t border-zinc-200 grid grid-cols-1 sm:grid-cols-12 print:grid-cols-12 gap-6 text-[11px] print-avoid-break">
+        <div className="sm:col-span-7 print:col-span-7 space-y-3 text-zinc-600">
           {doc.notes && (
             <div>
               <p className="font-bold text-zinc-800 uppercase text-[10px] tracking-wider">
@@ -489,7 +492,7 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
           )}
         </div>
 
-        <div className="sm:col-span-5 flex justify-between sm:justify-end gap-8 items-start pt-2">
+        <div className="sm:col-span-5 print:col-span-5 flex justify-between sm:justify-end print:justify-end gap-8 items-start pt-2">
           <div className="text-center">
             <p className="text-zinc-500">
               {doc.docType === 'PURCHASE' ? 'Vendor / Penerima' : 'Klien / Pemesan'}
