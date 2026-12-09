@@ -10,7 +10,7 @@ import {
   Wallet,
   Edit3,
 } from 'lucide-react';
-import { CompanySettings, InvoiceDocument } from '../types';
+import { CompanySettings, InvoiceDocument, PaperSize } from '../types';
 import { calculateInvoiceTotals, DOC_TYPE_LABELS, PAYMENT_STATUS_META } from '../utils/calculations';
 import { formatDateID, formatRupiah, sanitizeWhatsappPhone } from '../utils/formatters';
 import { PrintableDocument } from './PrintableDocument';
@@ -21,6 +21,7 @@ interface DocumentPreviewModalProps {
   onClose: () => void;
   onEdit: (doc: InvoiceDocument) => void;
   onOpenPayment: (doc: InvoiceDocument) => void;
+  onChangePaperSize?: (size: PaperSize) => void;
 }
 
 export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
@@ -29,10 +30,17 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
   onClose,
   onEdit,
   onOpenPayment,
+  onChangePaperSize,
 }) => {
   const [mode, setMode] = useState<'document' | 'receipt'>('document');
+  const [paperSize, setPaperSize] = useState<PaperSize>(settings.defaultPaperSize || 'A4');
   const [copied, setCopied] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  const handlePaperSizeChange = (size: PaperSize) => {
+    setPaperSize(size);
+    onChangePaperSize?.(size);
+  };
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
@@ -98,6 +106,9 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex flex-col">
+      <style>{`@media print { @page { size: ${
+        paperSize === 'F4' ? '215mm 330mm' : '210mm 297mm'
+      }; margin: 10mm 12mm; } }`}</style>
       {/* Toolbar (hidden on print) */}
       <div className="no-print bg-[#10131c] border-b border-zinc-800 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -193,19 +204,47 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
             Kirim WA
           </button>
 
+          <div className="flex items-center bg-zinc-900 border border-zinc-800 rounded-lg p-1" title="Ukuran Kertas Cetak">
+            {(['A4', 'F4'] as PaperSize[]).map((size) => (
+              <button
+                key={size}
+                type="button"
+                onClick={() => handlePaperSizeChange(size)}
+                className={`px-2.5 py-1 rounded-md text-xs font-bold transition ${
+                  paperSize === size
+                    ? 'bg-zinc-100 text-zinc-950'
+                    : 'text-zinc-400 hover:text-zinc-200'
+                }`}
+              >
+                {size}
+              </button>
+            ))}
+          </div>
+
           <button
             onClick={() => window.print()}
             className="px-4 py-2 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 flex items-center gap-1.5 shadow-lg shadow-amber-500/20"
           >
             <Printer className="w-4 h-4" />
-            Cetak / Simpan PDF
+            Cetak {paperSize} / PDF
           </button>
         </div>
       </div>
 
-      {/* Scrollable A4 Sheet Container */}
+      {/* Scrollable Sheet Container */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 sm:p-8 print-only-root">
-        <PrintableDocument doc={doc} settings={settings} mode={mode} />
+        <div className="no-print max-w-[813px] mx-auto mb-3 flex items-center justify-between text-[11px] text-zinc-400 px-1">
+          <span>
+            Ukuran Kertas Aktif:{' '}
+            <strong className="text-amber-300">
+              {paperSize === 'F4' ? 'F4 / Folio (215 × 330 mm)' : 'A4 (210 × 297 mm)'}
+            </strong>
+          </span>
+          <span className="hidden sm:inline">
+            Tip: Pada dialog cetak browser, pastikan Paper Size sesuai ({paperSize})
+          </span>
+        </div>
+        <PrintableDocument doc={doc} settings={settings} mode={mode} paperSize={paperSize} />
       </div>
     </div>
   );

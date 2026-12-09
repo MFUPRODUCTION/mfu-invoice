@@ -51,10 +51,9 @@
   color: transparent;
 }
 
-/* Print Stylesheet: clean A4 document printing */
+/* Print Stylesheet: dynamic A4 / F4 document printing */
 @media print {
   @page {
-    size: A4 portrait;
     margin: 10mm 12mm;
   }
 
@@ -85,12 +84,18 @@
 
   .a4-sheet {
     width: 100% !important;
+    max-width: none !important;
     min-height: auto !important;
     box-shadow: none !important;
     border: none !important;
     margin: 0 !important;
     padding: 0 !important;
     border-radius: 0 !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   tr {

@@ -384,6 +384,9 @@ export function App() {
             setView('editor');
           }}
           onOpenPayment={(d) => setPaymentDocId(d.id)}
+          onChangePaperSize={(size) =>
+            updateSettings({ ...settings, defaultPaperSize: size })
+          }
         />
       )}
 

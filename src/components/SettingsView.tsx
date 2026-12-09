@@ -8,7 +8,7 @@ import {
   RotateCcw,
   CheckCircle2,
 } from 'lucide-react';
-import { BankAccount, CatalogItem, CompanySettings, Contact, InvoiceDocument } from '../types';
+import { BankAccount, CatalogItem, CompanySettings, Contact, InvoiceDocument, PaperSize } from '../types';
 import { generateId } from '../utils/formatters';
 
 interface SettingsViewProps {
@@ -229,6 +229,37 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               onChange={(e) => setForm({ ...form, address: e.target.value })}
               className="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2 text-sm text-zinc-100 outline-none"
             />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+              Ukuran Kertas Cetak Default
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {(
+                [
+                  ['A4', 'Kertas A4 (210 × 297 mm)'],
+                  ['F4', 'Kertas F4 / Folio (215 × 330 mm)'],
+                ] as [PaperSize, string][]
+              ).map(([size, desc]) => {
+                const active = (form.defaultPaperSize || 'A4') === size;
+                return (
+                  <button
+                    key={size}
+                    type="button"
+                    onClick={() => setForm({ ...form, defaultPaperSize: size })}
+                    className={`p-3 rounded-xl border text-left transition ${
+                      active
+                        ? 'bg-amber-500/15 border-amber-500 text-amber-200'
+                        : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200'
+                    }`}
+                  >
+                    <p className="text-xs font-bold">{size}</p>
+                    <p className="text-[11px] opacity-80">{desc}</p>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 

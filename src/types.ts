@@ -95,6 +95,8 @@ export interface InvoiceDocument {
   updatedAt: string;
 }
 
+export type PaperSize = 'A4' | 'F4';
+
 export interface BankAccount {
   id: string;
   bankName: string;
@@ -114,6 +116,7 @@ export interface CompanySettings {
   npwp?: string;
   ownerName: string;
   ownerTitle: string;
+  defaultPaperSize?: PaperSize;
   defaultTerms: string;
   defaultNotes: string;
   bankAccounts: BankAccount[];

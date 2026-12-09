@@ -28,6 +28,7 @@ export const DEFAULT_SETTINGS: CompanySettings = {
   npwp: '',
   ownerName: 'M. Fajar Utama',
   ownerTitle: 'Founder & Creative Director',
+  defaultPaperSize: 'A4',
   defaultTerms:
     '1. DP minimal 50% diperlukan untuk memulai proses produksi atau booking jadwal dokumentasi.\n2. Pelunasan wajib dilakukan sebelum file final dikirim atau hasil cetak diambil.\n3. Revisi desain ID Card / Lanyard maksimal 2x sebelum naik cetak massal.\n4. Pembayaran transfer hanya sah jika masuk ke rekening resmi MFU PRODUCTION di atas.',
   defaultNotes: 'Terima kasih telah mempercayakan kebutuhan dokumentasi & cetak Anda kepada MFU PRODUCTION.',

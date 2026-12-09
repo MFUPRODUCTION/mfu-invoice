@@ -1165,10 +1165,15 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
           <div className="xl:col-span-5">
             <div className="sticky top-4 bg-zinc-950/90 border border-zinc-800 rounded-2xl p-3 max-h-[85vh] overflow-y-auto">
               <p className="text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-2 px-1">
-                Pratinjau Dokumen A4 Real-Time
+                Pratinjau Dokumen ({settings.defaultPaperSize || 'A4'}) Real-Time
               </p>
               <div className="origin-top scale-[0.72] sm:scale-[0.82] xl:scale-[0.65] 2xl:scale-[0.75] w-[135%] sm:w-[120%] xl:w-[152%] 2xl:w-[132%] origin-top-left">
-                <PrintableDocument doc={doc} settings={settings} mode="document" />
+                <PrintableDocument
+                  doc={doc}
+                  settings={settings}
+                  mode="document"
+                  paperSize={settings.defaultPaperSize || 'A4'}
+                />
               </div>
             </div>
           </div>

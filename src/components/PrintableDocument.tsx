@@ -1,5 +1,5 @@
 import React from 'react';
-import { CompanySettings, InvoiceDocument } from '../types';
+import { CompanySettings, InvoiceDocument, PaperSize } from '../types';
 import {
   calculateInvoiceTotals,
   calculateLineTotal,
@@ -12,22 +12,30 @@ interface PrintableDocumentProps {
   doc: InvoiceDocument;
   settings: CompanySettings;
   mode?: 'document' | 'receipt';
+  paperSize?: PaperSize;
 }
 
 export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
   doc,
   settings,
   mode = 'document',
+  paperSize = 'A4',
 }) => {
   const totals = calculateInvoiceTotals(doc);
   const typeMeta = DOC_TYPE_LABELS[doc.docType];
   const statusMeta = PAYMENT_STATUS_META[totals.paymentStatus];
+  const sheetDimensionsClass =
+    paperSize === 'F4'
+      ? 'max-w-[813px] min-h-[1160px]'
+      : 'max-w-[794px] min-h-[1040px]';
 
   if (mode === 'receipt') {
     const amountForReceipt =
       totals.totalPaid > 0 ? totals.totalPaid : totals.grandTotal;
     return (
-      <div className="a4-sheet bg-white text-zinc-900 w-full max-w-[820px] mx-auto p-8 sm:p-10 rounded-xl shadow-2xl border border-zinc-200 relative overflow-hidden">
+      <div
+        className={`a4-sheet bg-white text-zinc-900 w-full ${sheetDimensionsClass} mx-auto p-8 sm:p-10 rounded-xl shadow-2xl border border-zinc-200 relative overflow-hidden`}
+      >
         {/* Decorative Gold Top Bar */}
         <div className="h-2 w-full bg-gradient-to-r from-[#b8860b] via-[#e6c35c] to-[#9c7821] absolute top-0 left-0" />
 
@@ -191,7 +199,9 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
   }
 
   return (
-    <div className="a4-sheet bg-white text-zinc-900 w-full max-w-[820px] mx-auto p-7 sm:p-10 rounded-xl shadow-2xl border border-zinc-200 relative overflow-hidden">
+    <div
+      className={`a4-sheet bg-white text-zinc-900 w-full ${sheetDimensionsClass} mx-auto p-7 sm:p-10 rounded-xl shadow-2xl border border-zinc-200 relative overflow-hidden`}
+    >
       {/* Top Luxury Gold Accent */}
       <div className="h-2 w-full bg-gradient-to-r from-[#a87e1b] via-[#e8c662] to-[#9c7821] absolute top-0 left-0" />
 
@@ -351,7 +361,7 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
       </div>
 
       {/* Summary & Payment Breakdown */}
-      <div className="mt-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+      <div className="mt-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-start print-avoid-break">
         {/* Left: Terbilang, Bank Info, Payments */}
         <div className="sm:col-span-7 space-y-4 text-xs">
           <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-3">
@@ -459,7 +469,7 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
       </div>
 
       {/* Notes, Terms & Signatures */}
-      <div className="mt-6 pt-5 border-t border-zinc-200 grid grid-cols-1 sm:grid-cols-12 gap-6 text-[11px]">
+      <div className="mt-6 pt-5 border-t border-zinc-200 grid grid-cols-1 sm:grid-cols-12 gap-6 text-[11px] print-avoid-break">
         <div className="sm:col-span-7 space-y-3 text-zinc-600">
           {doc.notes && (
             <div>
