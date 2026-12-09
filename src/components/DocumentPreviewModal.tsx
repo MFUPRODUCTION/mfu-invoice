@@ -9,7 +9,11 @@ import {
   Check,
   Wallet,
   Edit3,
+  Download,
+  Loader2,
 } from 'lucide-react';
+import { toPng } from 'html-to-image';
+import { jsPDF } from 'jspdf';
 import { CompanySettings, InvoiceDocument, PaperSize } from '../types';
 import { calculateInvoiceTotals, DOC_TYPE_LABELS, PAYMENT_STATUS_META } from '../utils/calculations';
 import { formatDateID, formatRupiah, sanitizeWhatsappPhone } from '../utils/formatters';
@@ -35,7 +39,9 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
   const [mode, setMode] = useState<'document' | 'receipt'>('document');
   const [paperSize, setPaperSize] = useState<PaperSize>(settings.defaultPaperSize || 'A4');
   const [copied, setCopied] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const sheetWrapperRef = useRef<HTMLDivElement>(null);
 
   const handlePaperSizeChange = (size: PaperSize) => {
     setPaperSize(size);
@@ -104,11 +110,78 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
+  const handleDownloadPDF = async () => {
+    const targetEl =
+      (sheetWrapperRef.current?.querySelector('.a4-sheet') as HTMLElement | null) ||
+      sheetWrapperRef.current;
+    if (!targetEl || downloadingPdf) return;
+
+    setDownloadingPdf(true);
+    try {
+      const targetPxWidth = paperSize === 'F4' ? 813 : 794;
+      const pageW = paperSize === 'F4' ? 215 : 210;
+      const pageH = paperSize === 'F4' ? 330 : 297;
+
+      const dataUrl = await toPng(targetEl, {
+        pixelRatio: 2.5,
+        backgroundColor: '#ffffff',
+        cacheBust: true,
+        width: targetPxWidth,
+        style: {
+          width: `${targetPxWidth}px`,
+          maxWidth: 'none',
+          margin: '0',
+          borderRadius: '0',
+          boxShadow: 'none',
+          border: 'none',
+        },
+      });
+
+      const img = new Image();
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = (err) => reject(err);
+        img.src = dataUrl;
+      });
+
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: [pageW, pageH],
+        compress: true,
+      });
+
+      const imgHeightMm = (img.naturalHeight * pageW) / img.naturalWidth;
+      if (imgHeightMm <= pageH + 1.5) {
+        pdf.addImage(dataUrl, 'PNG', 0, 0, pageW, Math.min(imgHeightMm, pageH));
+      } else {
+        let heightLeft = imgHeightMm;
+        let yOffset = 0;
+        pdf.addImage(dataUrl, 'PNG', 0, yOffset, pageW, imgHeightMm);
+        heightLeft -= pageH;
+        while (heightLeft > 1) {
+          yOffset -= pageH;
+          pdf.addPage([pageW, pageH], 'portrait');
+          pdf.addImage(dataUrl, 'PNG', 0, yOffset, pageW, imgHeightMm);
+          heightLeft -= pageH;
+        }
+      }
+
+      const safeDocNum = doc.docNumber.replace(/[^\w-]+/g, '-');
+      const suffix = mode === 'receipt' ? '-KWITANSI' : '';
+      pdf.save(`${safeDocNum}${suffix}-${paperSize}.pdf`);
+    } catch {
+      alert('Gagal membuat file PDF. Silakan gunakan tombol Cetak lalu Save as PDF.');
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
+
   return (
-    <div className="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex flex-col">
+    <div className="print-modal-backdrop fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex flex-col">
       <style>{`@media print { @page { size: ${
         paperSize === 'F4' ? '215mm 330mm' : '210mm 297mm'
-      }; margin: 14mm 15mm; } }`}</style>
+      }; margin: 10mm; } }`}</style>
       {/* Toolbar (hidden on print) */}
       <div className="no-print bg-[#10131c] border-b border-zinc-800 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -222,11 +295,26 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
           </div>
 
           <button
+            type="button"
+            onClick={handleDownloadPDF}
+            disabled={downloadingPdf}
+            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-zinc-100 hover:bg-white text-zinc-950 flex items-center gap-1.5 disabled:opacity-60 transition"
+            title={`Download PDF ukuran ${paperSize}`}
+          >
+            {downloadingPdf ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Download className="w-4 h-4" />
+            )}
+            {downloadingPdf ? 'Menyiapkan PDF...' : `Download PDF (${paperSize})`}
+          </button>
+
+          <button
             onClick={() => window.print()}
             className="px-4 py-2 rounded-xl text-xs font-bold text-zinc-950 gold-gradient-bg hover:brightness-110 flex items-center gap-1.5 shadow-lg shadow-amber-500/20"
           >
             <Printer className="w-4 h-4" />
-            Cetak {paperSize} / PDF
+            Cetak {paperSize}
           </button>
         </div>
       </div>
@@ -241,10 +329,12 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
             </strong>
           </span>
           <span className="hidden sm:inline">
-            Tip: Pada dialog cetak browser, pastikan Paper Size sesuai ({paperSize})
+            Hasil cetak & Download PDF mengikuti ukuran {paperSize} persis seperti preview
           </span>
         </div>
-        <PrintableDocument doc={doc} settings={settings} mode={mode} paperSize={paperSize} />
+        <div ref={sheetWrapperRef}>
+          <PrintableDocument doc={doc} settings={settings} mode={mode} paperSize={paperSize} />
+        </div>
       </div>
     </div>
   );

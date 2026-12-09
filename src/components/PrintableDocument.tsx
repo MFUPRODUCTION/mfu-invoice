@@ -24,20 +24,22 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
   const totals = calculateInvoiceTotals(doc);
   const typeMeta = DOC_TYPE_LABELS[doc.docType];
   const statusMeta = PAYMENT_STATUS_META[totals.paymentStatus];
+  // Exact 96dpi page width matching @page (A4: 210mm=794px, F4: 215mm=813px)
+  // with 10mm (38px) padding so inner printable area (190mm / 195mm) matches print 1:1
   const sheetDimensionsClass =
     paperSize === 'F4'
-      ? 'max-w-[813px] min-h-[1160px]'
-      : 'max-w-[794px] min-h-[1040px]';
+      ? 'max-w-[813px] min-h-[1247px]'
+      : 'max-w-[794px] min-h-[1123px]';
 
   if (mode === 'receipt') {
     const amountForReceipt =
       totals.totalPaid > 0 ? totals.totalPaid : totals.grandTotal;
     return (
       <div
-        className={`a4-sheet bg-white text-zinc-900 w-full ${sheetDimensionsClass} mx-auto p-8 sm:p-10 rounded-xl shadow-2xl border border-zinc-200 relative overflow-hidden`}
+        className={`a4-sheet bg-white text-zinc-900 w-full ${sheetDimensionsClass} mx-auto px-6 py-7 sm:p-[38px] rounded-xl shadow-2xl border border-zinc-200 relative overflow-hidden`}
       >
         {/* Decorative Gold Top Bar */}
-        <div className="h-2 w-full bg-gradient-to-r from-[#b8860b] via-[#e6c35c] to-[#9c7821] absolute top-0 left-0" />
+        <div className="print-top-bar h-2 w-full bg-gradient-to-r from-[#b8860b] via-[#e6c35c] to-[#9c7821] sm:absolute sm:top-0 sm:left-0 print:static print:mb-4 rounded-t" />
 
         {/* Header */}
         <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] print:grid-cols-[minmax(0,1fr)_auto] gap-5 items-start border-b-2 border-amber-500/40 pb-5 mt-1">
@@ -200,10 +202,10 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
 
   return (
     <div
-      className={`a4-sheet bg-white text-zinc-900 w-full ${sheetDimensionsClass} mx-auto p-7 sm:p-10 rounded-xl shadow-2xl border border-zinc-200 relative overflow-hidden`}
+      className={`a4-sheet bg-white text-zinc-900 w-full ${sheetDimensionsClass} mx-auto px-6 py-7 sm:p-[38px] rounded-xl shadow-2xl border border-zinc-200 relative overflow-hidden`}
     >
       {/* Top Luxury Gold Accent */}
-      <div className="h-2 w-full bg-gradient-to-r from-[#a87e1b] via-[#e8c662] to-[#9c7821] absolute top-0 left-0" />
+      <div className="print-top-bar h-2 w-full bg-gradient-to-r from-[#a87e1b] via-[#e8c662] to-[#9c7821] sm:absolute sm:top-0 sm:left-0 print:static print:mb-4 rounded-t" />
 
       {/* Header with Official Logo */}
       <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] print:grid-cols-[minmax(0,1fr)_auto] gap-5 items-start pb-5 border-b-2 border-amber-500/40 mt-1">

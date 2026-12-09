@@ -51,10 +51,10 @@
   color: transparent;
 }
 
-/* Print Stylesheet: dynamic A4 / F4 document printing */
+/* Print Stylesheet: dynamic A4 / F4 document printing matching preview */
 @media print {
   @page {
-    margin: 14mm 15mm;
+    margin: 10mm;
   }
 
   html,
@@ -63,6 +63,9 @@
     color: #111827 !important;
     margin: 0 !important;
     padding: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
@@ -71,16 +74,31 @@
     display: none !important;
   }
 
+  .print-modal-backdrop {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
   .print-only-root {
     display: block !important;
     position: static !important;
     width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
     margin: 0 !important;
     padding: 0 !important;
     background: #ffffff !important;
     box-shadow: none !important;
     border: none !important;
-    overflow: visible !important;
   }
 
   .a4-sheet {
@@ -90,9 +108,14 @@
     box-shadow: none !important;
     border: none !important;
     margin: 0 !important;
-    padding: 4mm 1mm 2mm 1mm !important;
+    padding: 0 !important;
     border-radius: 0 !important;
     overflow: visible !important;
+  }
+
+  .print-top-bar {
+    position: static !important;
+    margin-bottom: 14px !important;
   }
 
   .print-avoid-break {
